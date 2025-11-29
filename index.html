@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nano Banana Image Gen</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Outfit:wght@300;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Design System */
+        :root {
+            --primary: #F4D03F;
+            /* Banana Yellow */
+            --primary-hover: #E1C341;
+            --bg-dark: #050505;
+            --glass-bg: rgba(30, 30, 30, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #FFFFFF;
+            --text-muted: #A0A0A0;
+            --input-bg: rgba(0, 0, 0, 0.4);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --shadow-glow: 0 0 20px rgba(244, 208, 63, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 25%, rgba(60, 20, 100, 0.3) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(244, 208, 63, 0.1) 0%, transparent 45%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            background: rgba(244, 208, 63, 0.1);
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(244, 208, 63, 0.3);
+            box-shadow: var(--shadow-glow);
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #FFF 30%, #F4D03F 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 300;
+        }
+
+        .highlight {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Main Card */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        /* Controls */
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .badge {
+            background: rgba(244, 208, 63, 0.1);
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 100px;
+            border: 1px solid rgba(244, 208, 63, 0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .api-link {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            margin-left: 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .api-link:hover {
+            color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+        }
+
+        .btn-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #8B5CF6, #3B82F6);
+            color: white;
+            padding: 0 1.5rem;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-gradient:active {
+            transform: scale(0.98);
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .col-span-2 {
+                grid-column: span 2;
+            }
+
+            .grid-3 {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        /* Form Elements */
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: black;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: 800;
+            box-shadow: 0 0 10px rgba(244, 208, 63, 0.4);
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--primary);
+            background: rgba(0, 0, 0, 0.6);
+            box-shadow: 0 0 0 2px rgba(244, 208, 63, 0.1);
+        }
+
+        textarea {
+            resize: none;
+            height: 130px;
+            line-height: 1.6;
+        }
+
+        .file-upload-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .file-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 0 1.2rem;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .file-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--text-muted);
+        }
+
+        .file-display {
+            background: rgba(244, 208, 63, 0.1);
+            color: var(--primary);
+            padding: 0.8rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.8rem;
+            border: 1px solid rgba(244, 208, 63, 0.2);
+        }
+
+        /* Select Custom Arrow */
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-arrow {
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        select {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        select option {
+            background: #1a1a1a;
+            color: white;
+            padding: 10px;
+        }
+
+        /* Booster Section */
+        .booster-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+        }
+
+        /* Result Area */
+        .result-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--glass-border);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .prompt-box {
+            position: relative;
+            margin-bottom: 2.5rem;
+        }
+
+        .prompt-textarea {
+            width: 100%;
+            height: 160px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(244, 208, 63, 0.3);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            color: #eee;
+            font-family: 'Consolas', monospace;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .copy-btn {
+            position: absolute;
+            bottom: 1.2rem;
+            right: 1.2rem;
+            background: var(--primary);
+            color: black;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #F4D03F, #F59E0B);
+            color: black;
+            font-size: 1.3rem;
+            font-weight: 800;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(244, 208, 63, 0.25);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .generate-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(255, 255, 255, 0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(244, 208, 63, 0.35);
+        }
+
+        .generate-btn:hover::after {
+            opacity: 1;
+        }
+
+        /* Image Result */
+        .image-container {
+            margin-top: 2.5rem;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 200px;
+            justify-content: center;
+            border: 1px dashed var(--glass-border);
+        }
+
+        .generated-img {
+            max-width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            animation: zoomIn 0.5s ease;
+        }
+
+        .download-btn {
+            margin-top: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 100px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: all 0.2s;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .download-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: #151515;
+            padding: 2.5rem;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid var(--glass-border);
+            transform: scale(0.95);
+            transition: transform 0.3s;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Utility */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-pink {
+            color: #F472B6;
+        }
+
+        .bg-pink {
+            background: #F472B6;
+        }
+
+        .text-blue {
+            color: #60A5FA;
+        }
+
+        .bg-blue {
+            background: #60A5FA;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(244, 208, 63, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo-wrapper">
+                <i data-lucide="sparkles" color="#F4D03F" size="32"></i>
+            </div>
+            <h1>Nano Banana <span style="color:white; font-weight:300;">Image Gen</span></h1>
+            <p class="subtitle">제미나이 & 플로우를 위한 <span class="highlight">4단계 공식 + 퀄리티 부스터</span> 프롬프트 빌더</p>
+        </header>
+
+        <div class="glass-panel">
+
+            <!-- Controls Header -->
+            <div class="controls-header">
+                <div class="badge">
+                    <i data-lucide="zap" size="16" fill="currentColor"></i> AI 최적화 엔진 ON
+                    <button id="apiKeyBtn" class="api-link">
+                        <i data-lucide="key" size="14"></i> API 키 설정
+                    </button>
+                </div>
+                <div class="btn-group">
+                    <button id="randomBtn" class="btn-gradient">
+                        <i data-lucide="wand-2" size="18"></i> 랜덤 영감
+                    </button>
+                    <button id="clearBtn" class="btn-icon" title="초기화">
+                        <i data-lucide="refresh-cw" size="20"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid">
+                <!-- Step 1 -->
+                <div class="col-span-1">
+                    <div class="section-title">
+                        <span class="step-num">1</span> 주인공 & 행동
+                    </div>
+
+                    <div class="input-group">
+                        <label>주인공 (누구인가요?)</label>
+                        <div class="file-upload-wrapper">
+                            <input type="text" id="subjectInput" placeholder="예: 빨간 모자를 쓴 소녀, 사이버펑크 고양이">
+                            <input type="file" id="fileInput" accept="image/*" class="hidden">
+                            <button id="uploadBtn" class="file-btn" title="이미지 참조">
+                                <i data-lucide="upload" size="20"></i>
+                            </button>
+                        </div>
+                        <div id="fileDisplay" class="file-display hidden">
+                            <span id="fileName" style="display:flex; align-items:center; gap:8px;"></span>
+                            <button id="removeFileBtn"
+                                style="background:none; border:none; color:inherit; opacity:0.7;"><i data-lucide="x"
+                                    size="16"></i></button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>어떤 행동/모습인가요?</label>
+                        <input type="text" id="actionInput" placeholder="예: 숲속에서 바구니를 들고 걸어가는">
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="col-span-1">
+                    <div class="section-title">
+                        <span class="step-num">2</span> 배경 & 분위기
+                    </div>
+                    <div class="input-group" style="height: 100%;">
+                        <label>어디서, 어떤 분위기인가요?</label>
+                        <textarea id="backgroundInput" placeholder="예: 햇살이 비치는 울창한 숲길, 네온 사인이 빛나는 비오는 거리"></textarea>
+                    </div>
+                </div>
+
+                <!-- Step 3: Boosters -->
+                <div class="col-span-2 booster-panel">
+                    <div class="section-title text-pink">
+                        <span class="step-num bg-pink">3</span> 퀄리티 부스터
+                    </div>
+                    <div class="grid">
+                        <div class="input-group">
+                            <label><i data-lucide="sun" size="14"
+                                    style="display:inline; vertical-align:middle; margin-right:4px;"></i> 조명
+                                (Lighting)</label>
+                            <div class="select-wrapper">
+                                <select id="lightingSelect">
+                                    <option value="">선택 안함</option>
+                                    <option value="Golden Hour lighting, warm atmosphere">골든 아워 (따뜻한 황금빛)</option>
+                                    <option value="Cinematic lighting, dramatic shadows">시네마틱 (영화 같은 조명)</option>
+                                    <option value="Volumetric lighting, god rays">볼류메트릭 (빛줄기/안개)</option>
+                                    <option value="Rembrandt lighting, high contrast">렘브란트 (입체적 명암)</option>
+                                    <option value="Soft studio lighting, diffused light">소프트 박스 (부드러운 빛)</option>
+                                    <option value="Neon lighting, cyberpunk atmosphere, vibrant colors">네온 사이버펑크
+                                    </option>
+                                </select>
+                                <div class="select-arrow">▼</div>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label><i data-lucide="camera" size="14"
+                                    style="display:inline; vertical-align:middle; margin-right:4px;"></i> 카메라/렌즈
+                                (Camera)</label>
+                            <div class="select-wrapper">
+                                <select id="cameraSelect">
+                                    <option value="">선택 안함</option>
+                                    <option value="Depth of field, bokeh background">아웃포커싱 (인물 강조)</option>
+                                    <option value="Macro photography, extreme close-up">매크로 (초근접 접사)</option>
+                                    <option value="Wide angle lens, panoramic view">와이드 앵글 (광각)</option>
+                                    <option value="Low angle shot, looking up">로우 앵글 (웅장함)</option>
+                                    <option value="Aerial view, drone shot">드론 뷰 (항공 촬영)</option>
+                                </select>
+                                <div class="select-arrow">▼</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Style & Ratio -->
+                <div class="col-span-2">
+                    <div class="section-title text-blue">
+                        <span class="step-num bg-blue">4</span> 스타일 & 비율
+                    </div>
+                    <div class="grid grid-3">
+                        <div class="input-group" style="grid-column: span 2;">
+                            <label><i data-lucide="palette" size="14"
+                                    style="display:inline; vertical-align:middle; margin-right:4px;"></i> 화풍
+                                (Style)</label>
+                            <div class="select-wrapper">
+                                <select id="styleSelect">
+                                    <option value="Hyper-realistic photo, 8k resolution, raw photo">실사 사진
+                                        (Photorealistic)</option>
+                                    <option value="3D style, Disney Pixar animation style, Unreal Engine 5 render">3D
+                                        렌더링 (Pixar/Disney)</option>
+                                    <option value="Oil painting texture, brush strokes, artistic">오일 페인팅 (유화)</option>
+                                    <option value="Soft watercolor style, dreamy, artistic">수채화 (Watercolor)</option>
+                                    <option value="Warm storybook illustration, whimsical">동화책 일러스트</option>
+                                    <option value="Futuristic sci-fi style, highly detailed">사이버펑크/SF</option>
+                                    <option value="Vintage film look, grain, retro style">빈티지 필름</option>
+                                </select>
+                                <div class="select-arrow">▼</div>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label><i data-lucide="image" size="14"
+                                    style="display:inline; vertical-align:middle; margin-right:4px;"></i> 비율
+                                (Ratio)</label>
+                            <div class="select-wrapper">
+                                <select id="ratioSelect">
+                                    <option value="1:1">1:1 (기본)</option>
+                                    <option value="16:9">16:9 (와이드)</option>
+                                    <option value="9:16">9:16 (세로)</option>
+                                    <option value="4:3">4:3</option>
+                                </select>
+                                <div class="select-arrow">▼</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-section">
+                <div class="prompt-box">
+                    <label
+                        style="margin-bottom: 0.8rem; display:flex; align-items:center; gap:8px; color:var(--text-muted);">
+                        <i data-lucide="sparkles" size="16" color="#F4D03F"></i> 완성된 프롬프트
+                    </label>
+                    <textarea id="finalPrompt" class="prompt-textarea" readonly
+                        placeholder="위의 항목을 입력하면 자동으로 프롬프트가 생성됩니다."></textarea>
+                    <button id="copyBtn" class="copy-btn">
+                        <i data-lucide="copy" size="16"></i> 복사
+                    </button>
+                </div>
+
+                <button id="generateBtn" class="generate-btn">
+                    <i data-lucide="zap" size="24" fill="black"></i> 이미지 생성하기
+                </button>
+
+                <div id="resultContainer" class="image-container hidden">
+                    <div id="loadingSpinner" class="hidden" style="text-align:center;">
+                        <div class="spinner" style="margin:0 auto;"></div>
+                        <p style="margin-top:1.5rem; color:var(--primary); font-weight:600;">AI가 열심히 그림을 그리고 있습니다...</p>
+                        <p style="color:#666; font-size:0.9rem; margin-top:0.5rem;">(약 10~20초 소요)</p>
+                    </div>
+                    <img id="generatedImage" class="generated-img hidden">
+                    <a id="downloadLink" class="download-btn hidden" download>
+                        <i data-lucide="download" size="18"></i> 이미지 다운로드
+                    </a>
+                    <div id="errorMessage" class="hidden"
+                        style="color:#FF6B6B; margin-top:1rem; text-align:center; background:rgba(255,0,0,0.1); padding:1rem; border-radius:8px;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top:4rem; text-align:center; color:#555; font-size:0.9rem;">
+            <p>© 2024 Nano Banana Image Gen. Powered by Google Gemini.</p>
+        </footer>
+    </div>
+
+    <!-- API Modal -->
+    <div id="apiModal" class="modal-overlay">
+        <div class="modal">
+            <h2 style="color:var(--primary); margin-bottom:1rem; font-size:1.5rem; font-weight:700;">API 키 설정</h2>
+            <p style="color:#ccc; font-size:0.95rem; margin-bottom:1.5rem; line-height:1.6;">
+                Google Gemini API 키가 필요합니다.<br>
+                <span style="color:#666; font-size:0.85rem;">* 키는 서버로 전송되지 않고 브라우저(Local Storage)에만 안전하게 저장됩니다.</span>
+            </p>
+            <input type="password" id="apiKeyInput" placeholder="AIzaSy..."
+                style="width:100%; padding:1.2rem; background:rgba(0,0,0,0.3); border:1px solid #333;">
+            <div class="modal-actions">
+                <button id="closeModalBtn"
+                    style="background:none; color:#888; padding:0.8rem 1.5rem; font-weight:600;">닫기</button>
+                <button id="saveKeyBtn"
+                    style="background:var(--primary); color:black; padding:0.8rem 2rem; border-radius:12px; font-weight:bold; box-shadow:0 4px 15px rgba(244, 208, 63, 0.3);">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Data
+        const RANDOM_ACTIONS = ["춤을 추고 있는", "책을 읽으며 커피를 마시는", "하늘을 날아오르는", "신비로운 마법을 부리는", "깊은 생각에 잠긴", "활짝 웃으며 달려가는", "악기를 연주하는", "무언가를 찾고 있는"];
+        const RANDOM_BACKGROUNDS = ["울창한 숲속의 비밀 정원", "비 내리는 사이버펑크 도시의 거리", "햇살이 쏟아지는 유럽의 카페 테라스", "별이 쏟아지는 사막의 밤하늘", "물속의 고대 유적지", "구름 위의 환상적인 성", "아늑한 겨울 오두막 내부"];
+
+        // Elements
+        const subjectInput = document.getElementById('subjectInput');
+        const actionInput = document.getElementById('actionInput');
+        const backgroundInput = document.getElementById('backgroundInput');
+        const lightingSelect = document.getElementById('lightingSelect');
+        const cameraSelect = document.getElementById('cameraSelect');
+        const styleSelect = document.getElementById('styleSelect');
+        const ratioSelect = document.getElementById('ratioSelect');
+        const finalPrompt = document.getElementById('finalPrompt');
+
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileDisplay = document.getElementById('fileDisplay');
+        const fileName = document.getElementById('fileName');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+
+        const randomBtn = document.getElementById('randomBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const generateBtn = document.getElementById('generateBtn');
+
+        const apiKeyBtn = document.getElementById('apiKeyBtn');
+        const apiModal = document.getElementById('apiModal');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const saveKeyBtn = document.getElementById('saveKeyBtn');
+
+        const resultContainer = document.getElementById('resultContainer');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const generatedImage = document.getElementById('generatedImage');
+        const downloadLink = document.getElementById('downloadLink');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let selectedFileName = '';
+
+        // --- Logic ---
+        function updatePrompt() {
+            const parts = [];
+
+            // 0. Reference Image
+            if (selectedFileName) {
+                parts.push(`[참조 이미지: ${selectedFileName}를 기반으로]`);
+            }
+
+            // 1. Subject & Action
+            let mainPart = subjectInput.value.trim();
+            const action = actionInput.value.trim();
+            if (mainPart) {
+                if (action) mainPart += `가(이) ${action}`;
+                parts.push(mainPart);
+            } else if (action) {
+                parts.push(action);
+            }
+
+            // 2. Background
+            const bg = backgroundInput.value.trim();
+            if (bg) parts.push(bg);
+
+            // 3. Boosters
+            if (lightingSelect.value) parts.push(lightingSelect.value);
+            if (cameraSelect.value) parts.push(cameraSelect.value);
+
+            // 4. Style
+            if (styleSelect.value) parts.push(styleSelect.value);
+
+            const promptText = parts.join(', ');
+            finalPrompt.value = promptText;
+        }
+
+        // Listeners
+        [subjectInput, actionInput, backgroundInput, lightingSelect, cameraSelect, styleSelect, ratioSelect].forEach(el => {
+            el.addEventListener('input', updatePrompt);
+        });
+
+        // File Upload
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                selectedFileName = e.target.files[0].name;
+                fileName.innerHTML = `<i data-lucide="image" size="14"></i> ${selectedFileName}`;
+                fileDisplay.classList.remove('hidden');
+                lucide.createIcons();
+                updatePrompt();
+            }
+        });
+        removeFileBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            selectedFileName = '';
+            fileDisplay.classList.add('hidden');
+            updatePrompt();
+        });
+
+        // Random
+        randomBtn.addEventListener('click', () => {
+            const randomSubjects = ["귀여운 아기 호랑이", "우주복을 입은 고양이", "미래의 로봇", "중세 시대의 기사", "요정"];
+            subjectInput.value = randomSubjects[Math.floor(Math.random() * randomSubjects.length)];
+            actionInput.value = RANDOM_ACTIONS[Math.floor(Math.random() * RANDOM_ACTIONS.length)];
+            backgroundInput.value = RANDOM_BACKGROUNDS[Math.floor(Math.random() * RANDOM_BACKGROUNDS.length)];
+
+            lightingSelect.selectedIndex = Math.floor(Math.random() * (lightingSelect.options.length - 1)) + 1;
+            cameraSelect.selectedIndex = Math.floor(Math.random() * (cameraSelect.options.length - 1)) + 1;
+            styleSelect.selectedIndex = Math.floor(Math.random() * styleSelect.options.length);
+
+            updatePrompt();
+        });
+
+        // Clear
+        clearBtn.addEventListener('click', () => {
+            subjectInput.value = '';
+            actionInput.value = '';
+            backgroundInput.value = '';
+            lightingSelect.selectedIndex = 0;
+            cameraSelect.selectedIndex = 0;
+            styleSelect.selectedIndex = 0;
+            removeFileBtn.click();
+            updatePrompt();
+        });
+
+        // Copy
+        copyBtn.addEventListener('click', () => {
+            if (!finalPrompt.value) return;
+            finalPrompt.select();
+            document.execCommand('copy');
+
+            const originalHTML = copyBtn.innerHTML;
+            copyBtn.innerHTML = `<i data-lucide="check" size="16"></i> 복사됨!`;
+            copyBtn.style.background = '#4ADE80'; // Green
+            lucide.createIcons();
+            setTimeout(() => {
+                copyBtn.innerHTML = originalHTML;
+                copyBtn.style.background = '';
+                lucide.createIcons();
+            }, 2000);
+        });
+
+        // API Modal
+        function toggleModal(show) {
+            if (show) {
+                apiModal.classList.add('active');
+                apiKeyInput.focus();
+            } else {
+                apiModal.classList.remove('active');
+            }
+        }
+        apiKeyBtn.addEventListener('click', () => {
+            apiKeyInput.value = localStorage.getItem('gemini_api_key') || '';
+            toggleModal(true);
+        });
+        closeModalBtn.addEventListener('click', () => toggleModal(false));
+        saveKeyBtn.addEventListener('click', () => {
+            const key = apiKeyInput.value.trim();
+            if (key) {
+                localStorage.setItem('gemini_api_key', key);
+                toggleModal(false);
+                alert('API 키가 안전하게 저장되었습니다.');
+            } else {
+                alert('API 키를 입력해주세요.');
+            }
+        });
+
+        // Generate
+        generateBtn.addEventListener('click', async () => {
+            const prompt = finalPrompt.value.trim();
+            const apiKey = localStorage.getItem('gemini_api_key');
+
+            if (!apiKey) {
+                toggleModal(true);
+                return;
+            }
+            if (!prompt) {
+                alert('프롬프트를 먼저 완성해주세요.');
+                subjectInput.focus();
+                return;
+            }
+
+            resultContainer.classList.remove('hidden');
+            loadingSpinner.classList.remove('hidden');
+            generatedImage.classList.add('hidden');
+            downloadLink.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+
+            // Smooth scroll
+            resultContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        instances: [{ prompt: prompt }],
+                        parameters: {
+                            sampleCount: 1,
+                            aspectRatio: ratioSelect.value || "1:1"
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || '이미지 생성 실패');
+                }
+
+                const data = await response.json();
+
+                if (data.predictions && data.predictions[0] && data.predictions[0].bytesBase64Encoded) {
+                    const base64Image = data.predictions[0].bytesBase64Encoded;
+                    const mimeType = data.predictions[0].mimeType || 'image/png';
+                    const imgSrc = `data:${mimeType};base64,${base64Image}`;
+
+                    generatedImage.src = imgSrc;
+                    generatedImage.classList.remove('hidden');
+
+                    downloadLink.href = imgSrc;
+                    downloadLink.download = `nano-banana-${Date.now()}.png`;
+                    downloadLink.classList.remove('hidden');
+                    downloadLink.style.display = 'inline-flex';
+                } else {
+                    throw new Error('이미지 데이터가 없습니다.');
+                }
+
+            } catch (error) {
+                console.error(error);
+                errorMessage.textContent = `오류가 발생했습니다: ${error.message}`;
+                errorMessage.classList.remove('hidden');
+            } finally {
+                loadingSpinner.classList.add('hidden');
+            }
+        });
+
+        // Init Check
+        if (!localStorage.getItem('gemini_api_key')) {
+            setTimeout(() => toggleModal(true), 1000);
+        }
+
+    </script>
+</body>
+
+</html>
